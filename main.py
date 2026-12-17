@@ -1,40 +1,47 @@
-"""Save the Burnt Rice: A Three-Step Kitchen Rescue - make.fun entry.
+"""Save the burnt rice in exactly three steps.
 
-Variants considered (lessons check: 3 candidates, exact
-number/time evidence, ending on action or dialogue, title
-carries the hook):
-1. bread slice absorbs smell
-2. dont stir lift top, damp towel 5min, lemon (picked: texture + smell, exact times)
-3. rinse it (rejected: mushy)
-
-Gate: 1 to 280 characters in /output/entry.txt.
+Considered: a bread slice to soak up smell (slow), rinsing
+the pot (mush, rejected), and this sequence: lift the pale
+top without stirring, steam five minutes under a damp
+towel, fluff with butter or lemon. Gate: 280 characters.
 """
 
 import os
 
-# Revised after first draft (lessons check): exact
-# number/time evidence kept, ending lands on action.
-ENTRY = "1. Off the heat now; don't stir - lift only the pale top rice into a clean bowl, leaving dark grains behind. 2. Cover 5 minutes with a damp towel under the lid; trapped steam softens it. 3. Fluff with 1 tsp butter or lemon; smell fades, grains stay separate."
+# Step one protects texture; step three kills the smell.
+THREE_STEPS = (
+    "1. Off the heat now; don't stir - lift only the pale "
+    "top rice into a clean bowl, leaving dark grains behind. "
+    "2. Cover 5 minutes with a damp towel under the lid; "
+    "trapped steam softens it. 3. Fluff with 1 tsp butter "
+    "or lemon; smell fades, grains stay separate."
+)
 
 
-def validate(text):
-    assert 1 <= len(text) <= 280, len(text)
-    assert text.strip() == text
+def kitchen_check(steps):
+    assert len(steps) <= 280, len(steps)
+    for marker in ("1.", "2.", "3.", "5 minutes", "1 tsp"):
+        assert marker in steps, marker
+    assert "don't stir" in steps
+    return steps
 
 
-def main():
-    validate(ENTRY)
-    try:
-        os.makedirs("/output", exist_ok=True)
-        out_path = "/output/entry.txt"
-    except OSError:
-        os.makedirs("./output", exist_ok=True)
-        out_path = "./output/entry.txt"
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    print(ENTRY)
-    print(f"({len(ENTRY)} chars, written to {out_path})")
+def serve(steps):
+    for base in ("/output", "./output"):
+        try:
+            os.makedirs(base, exist_ok=True)
+            full = os.path.join(base, "entry.txt")
+            with open(full, "w", encoding="utf-8") as plate:
+                plate.write(steps)
+            return full
+        except OSError:
+            pass
+    raise RuntimeError("no clean bowl")
 
 
 if __name__ == "__main__":
-    main()
+    rescue = kitchen_check(THREE_STEPS)
+    print(rescue)
+    # Revised: headroom under the 280 gate, for safety.
+    print(len(rescue), "chars,", 280 - len(rescue),
+          "spare ->", serve(rescue))
